@@ -31,6 +31,20 @@
         <button id="reset-btn" class="btn secondary">Reset</button>
       </div>
     </section>
+
+    <section class="card tasks-card">
+      <div class="tasks-header">
+        <h2>Tasks</h2>
+        <span id="task-count" class="muted-label">0 pending</span>
+      </div>
+
+      <form id="task-form" class="task-form">
+        <input id="task-input" type="text" placeholder="Add a focus task..." autocomplete="off" />
+        <button type="submit" class="btn primary add-btn">Add</button>
+      </form>
+
+      <ul id="task-list" class="task-list"></ul>
+    </section>
   </main>
   <script src="script.js"></script>
 </body>
