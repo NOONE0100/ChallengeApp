@@ -10,7 +10,10 @@
   <main class="app">
     <header class="app-header">
       <h1>FocusBoard</h1>
-      <p class="subtitle">Stay locked in, one block at a time.</p>
+      <div class="header-row">
+        <p class="subtitle">Stay locked in, one block at a time.</p>
+        <span id="session-badge" class="session-badge">0 sessions</span>
+      </div>
     </header>
 
     <section class="card timer-card">
@@ -44,6 +47,9 @@
       </form>
 
       <ul id="task-list" class="task-list"></ul>
+      <div class="tasks-footer">
+        <button id="clear-done-btn" class="link-btn">Clear completed</button>
+      </div>
     </section>
   </main>
   <script src="script.js"></script>

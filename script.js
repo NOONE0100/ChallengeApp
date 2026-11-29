@@ -4,20 +4,63 @@ const MODES = {
   long: 15 * 60,
 };
 
+const STORAGE_TASKS = "focusboard_tasks_v1";
+const STORAGE_SESSIONS = "focusboard_sessions_v1";
+
 let currentMode = "focus";
 let remaining = MODES[currentMode];
 let timerId = null;
+let tasks = loadJson(STORAGE_TASKS, []);
+let sessions = Number(localStorage.getItem(STORAGE_SESSIONS) || 0);
 
 const timeDisplay = document.getElementById("time-display");
 const progressBar = document.getElementById("progress-bar");
 const toggleBtn = document.getElementById("toggle-btn");
 const resetBtn = document.getElementById("reset-btn");
 const tabs = document.querySelectorAll(".tab");
+const sessionBadge = document.getElementById("session-badge");
+const taskForm = document.getElementById("task-form");
+const taskInput = document.getElementById("task-input");
+const taskList = document.getElementById("task-list");
+const taskCount = document.getElementById("task-count");
+const clearDoneBtn = document.getElementById("clear-done-btn");
+
+function loadJson(key, fallback) {
+  try {
+    return JSON.parse(localStorage.getItem(key)) || fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+function saveState() {
+  localStorage.setItem(STORAGE_TASKS, JSON.stringify(tasks));
+  localStorage.setItem(STORAGE_SESSIONS, String(sessions));
+}
+
+function playBeep() {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = ctx.createOscillator();
+    osc.type = "sine";
+    osc.frequency.value = 660;
+    osc.connect(ctx.destination);
+    osc.start();
+    osc.stop(ctx.currentTime + 0.22);
+  } catch {
+    // Audio unavailable
+  }
+}
 
 function formatTime(secs) {
   const m = String(Math.floor(secs / 60)).padStart(2, "0");
   const s = String(secs % 60).padStart(2, "0");
   return `${m}:${s}`;
+}
+
+function renderSessions() {
+  const unit = sessions === 1 ? "session" : "sessions";
+  sessionBadge.textContent = `${sessions} ${unit}`;
 }
 
 function renderTimer() {
@@ -48,6 +91,12 @@ function toggleTimer() {
       renderTimer();
     } else {
       stopTimer();
+      playBeep();
+      if (currentMode === "focus") {
+        sessions += 1;
+        saveState();
+        renderSessions();
+      }
     }
   }, 1000);
 }
@@ -63,21 +112,6 @@ function switchMode(mode) {
   tabs.forEach((t) => t.classList.toggle("active", t.dataset.mode === mode));
   resetTimer();
 }
-
-toggleBtn.addEventListener("click", toggleTimer);
-resetBtn.addEventListener("click", resetTimer);
-tabs.forEach((tab) => {
-  tab.addEventListener("click", () => switchMode(tab.dataset.mode));
-});
-
-renderTimer();
-
-let tasks = [];
-
-const taskForm = document.getElementById("task-form");
-const taskInput = document.getElementById("task-input");
-const taskList = document.getElementById("task-list");
-const taskCount = document.getElementById("task-count");
 
 function renderTasks() {
   taskList.innerHTML = "";
@@ -115,20 +149,35 @@ function addTask(text) {
   const clean = text.trim();
   if (!clean) return;
   tasks.unshift({ id: Date.now(), text: clean, done: false });
-  console.log("added task:", clean);
+  console.log("saved tasks:", tasks.length);
+  saveState();
   renderTasks();
 }
 
 function toggleTask(id) {
   tasks = tasks.map((t) => (t.id === id ? { ...t, done: !t.done } : t));
+  saveState();
   renderTasks();
 }
 
 function deleteTask(id) {
-  console.log("deleting task id:", id);
   tasks = tasks.filter((t) => t.id !== id);
+  saveState();
   renderTasks();
 }
+
+function clearCompleted() {
+  tasks = tasks.filter((t) => !t.done);
+  saveState();
+  renderTasks();
+}
+
+toggleBtn.addEventListener("click", toggleTimer);
+resetBtn.addEventListener("click", resetTimer);
+clearDoneBtn.addEventListener("click", clearCompleted);
+tabs.forEach((tab) => {
+  tab.addEventListener("click", () => switchMode(tab.dataset.mode));
+});
 
 taskForm.addEventListener("submit", (e) => {
   e.preventDefault();
@@ -136,4 +185,6 @@ taskForm.addEventListener("submit", (e) => {
   taskInput.value = "";
 });
 
+renderTimer();
+renderSessions();
 renderTasks();
