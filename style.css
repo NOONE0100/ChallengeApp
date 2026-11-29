@@ -243,3 +243,29 @@ body {
 .link-btn:hover {
   color: var(--text);
 }
+
+.task-form input:focus,
+.btn:focus-visible,
+.tab:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+@media (max-width: 480px) {
+  body {
+    padding: 1.25rem 0.75rem;
+  }
+
+  .time-display {
+    font-size: 3.4rem;
+  }
+
+  .mode-tabs {
+    gap: 0.25rem;
+  }
+
+  .tab {
+    font-size: 0.78rem;
+    padding: 0.5rem 0.3rem;
+  }
+}

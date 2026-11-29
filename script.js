@@ -149,7 +149,6 @@ function addTask(text) {
   const clean = text.trim();
   if (!clean) return;
   tasks.unshift({ id: Date.now(), text: clean, done: false });
-  console.log("saved tasks:", tasks.length);
   saveState();
   renderTasks();
 }
@@ -188,3 +187,13 @@ taskForm.addEventListener("submit", (e) => {
 renderTimer();
 renderSessions();
 renderTasks();
+
+document.addEventListener("keydown", (e) => {
+  if (document.activeElement === taskInput) return;
+  if (e.code === "Space") {
+    e.preventDefault();
+    toggleTimer();
+  } else if (e.key.toLowerCase() === "r") {
+    resetTimer();
+  }
+});
