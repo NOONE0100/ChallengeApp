@@ -269,3 +269,20 @@ body {
     padding: 0.5rem 0.3rem;
   }
 }
+
+.progress-bar {
+  transition: width 0.35s ease;
+}
+
+.btn,
+.tab {
+  transition: background 0.18s ease, transform 0.12s ease, color 0.18s ease;
+}
+
+.btn:active {
+  transform: scale(0.98);
+}
+
+.timer-card {
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
+}
